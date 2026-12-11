@@ -1,0 +1,32 @@
+{
+  "name": "Juice Shop exam project",
+  "image": "mcr.microsoft.com/devcontainers/base:bookworm",
+  "features": {
+    "ghcr.io/devcontainers/features/java:1": {
+      "version": "17",
+      "installMaven": true,
+      "mavenVersion": "3.9.9"
+    },
+    "ghcr.io/devcontainers/features/docker-in-docker:4": {}
+  },
+  "remoteUser": "vscode",
+  "forwardPorts": [
+    3000,
+    8000
+  ],
+  "portsAttributes": {
+    "3000": {
+      "label": "Juice Shop website",
+      "onAutoForward": "notify"
+    },
+    "8000": {
+      "label": "Test reports",
+      "onAutoForward": "notify"
+    }
+  },
+  "remoteEnv": {
+    "HEADLESS": "true"
+  },
+  "postCreateCommand": "bash .devcontainer/setup.sh",
+  "postStartCommand": "bash cloud-start.sh"
+}
