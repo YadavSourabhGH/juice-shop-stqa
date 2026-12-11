@@ -1,0 +1,43 @@
+name: Juice Shop tests
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - name: Start local Juice Shop
+        run: docker run -d --rm --name juice-shop-exam -p 127.0.0.1:3000:3000 bkimminich/juice-shop:v20.2.0
+      - name: Wait for app
+        run: |
+          for attempt in $(seq 1 60); do
+            if curl --fail --silent 'http://127.0.0.1:3000/rest/products/search?q=apple' > /dev/null; then exit 0; fi
+            sleep 2
+          done
+          exit 1
+      - name: Run regression
+        run: |
+          rm -f reports/latest.html reports/latest.json reports/last-run.log
+          HEADLESS=true bash run-tests.sh
+      - name: Save application log
+        if: always()
+        run: |
+          mkdir -p reports
+          docker logs juice-shop-exam > reports/application.log 2>&1 || true
+      - name: Save results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-evidence
+          retention-days: 7
+          path: |
+            reports/
+            target/surefire-reports/
+            target/screenshots/
