@@ -1,0 +1,49 @@
+{
+  "info": {
+    "name": "Juice Shop - simple API checks",
+    "description": "Start the local Juice Shop first. Four read/login checks; no real accounts needed.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [{"key": "baseUrl", "value": "http://127.0.0.1:3000"}],
+  "event": [{"listen": "prerequest", "script": {"type": "text/javascript", "exec": [
+    "if (!['http://127.0.0.1:3000', 'http://localhost:3000'].includes(pm.variables.get('baseUrl'))) { throw new Error('Use the local Juice Shop on port 3000'); }"
+  ]}}],
+  "item": [
+    {
+      "name": "TC13 - List products",
+      "request": {"method": "GET", "url": "{{baseUrl}}/rest/products/search?q="},
+      "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+        "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+        "pm.test('Products exist', () => pm.expect(pm.response.json().data.length).to.be.above(0));"
+      ]}}]
+    },
+    {
+      "name": "TC14 - Search Apple Juice",
+      "request": {"method": "GET", "url": "{{baseUrl}}/rest/products/search?q=Apple%20Juice%20(1000ml)"},
+      "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+        "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+        "pm.test('Exact product returned', () => { const items = pm.response.json().data; pm.expect(items.length).to.be.above(0); pm.expect(items.every(item => item.name === 'Apple Juice (1000ml)')).to.eql(true); });"
+      ]}}]
+    },
+    {
+      "name": "TC15 - Unmatched search",
+      "request": {"method": "GET", "url": "{{baseUrl}}/rest/products/search?q=exam-no-such-product-928451"},
+      "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+        "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+        "pm.test('Empty array', () => pm.expect(pm.response.json().data).to.eql([]));"
+      ]}}]
+    },
+    {
+      "name": "TC17 - Invalid login",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "url": "{{baseUrl}}/rest/user/login",
+        "body": {"mode": "raw", "raw": "{\"email\":\"unknown-{{$guid}}@example.test\",\"password\":\"wrong-password\"}", "options": {"raw": {"language": "json"}}}
+      },
+      "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+        "pm.test('Invalid credentials rejected', () => pm.response.to.have.status(401));"
+      ]}}]
+    }
+  ]
+}
