@@ -1,0 +1,8 @@
+target/
+app/
+reports/latest.html
+reports/latest.json
+reports/last-run.log
+*.zip
+.DS_Store
+__pycache__/
