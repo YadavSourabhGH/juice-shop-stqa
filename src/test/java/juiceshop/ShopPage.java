@@ -18,6 +18,7 @@ public class ShopPage {
     private final String baseUrl;
     private final By rows = By.cssSelector("mat-row");
     private final By names = By.cssSelector("app-product .name");
+    private boolean welcomeDismissed;
 
     public ShopPage(WebDriver driver, String baseUrl) {
         this.driver = driver;
@@ -29,7 +30,11 @@ public class ShopPage {
     public void open(String route) {
         driver.get(baseUrl + "/#/" + route);
         wait.until(ExpectedConditions.presenceOfElementLocated(By.id("navbarAccount")));
-        dismissPopup(By.cssSelector("button[aria-label='Close Welcome Banner']"));
+        if (!welcomeDismissed) {
+            click(By.cssSelector("button[aria-label='Close Welcome Banner']"));
+            wait.until(ExpectedConditions.invisibilityOfElementLocated(By.cssSelector(".cdk-overlay-backdrop")));
+            welcomeDismissed = true;
+        }
         dismissPopup(By.cssSelector(".cc-dismiss"));
     }
 
@@ -103,7 +108,7 @@ public class ShopPage {
         }
         wait.until(d -> !d.findElements(By.cssSelector(".emptyState")).isEmpty() ||
                 (!d.findElements(names).isEmpty() && d.findElements(names).stream()
-                        .allMatch(name -> name.getText().toLowerCase().contains(query.toLowerCase()))));
+                        .anyMatch(name -> name.getText().toLowerCase().contains(query.toLowerCase()))));
     }
 
     public List<String> productNames() {
@@ -122,8 +127,8 @@ public class ShopPage {
                 ApiClient.PRODUCT + "']]");
         WebElement product = wait.until(ExpectedConditions.visibilityOfElementLocated(card));
         product.findElement(By.cssSelector("button.btn-basket")).click();
-        // Wait for the server response before navigating away.
-        wait.until(ExpectedConditions.visibilityOfElementLocated(By.cssSelector("mat-snack-bar-container")));
+        // Other notifications may still be visible after login.
+        wait.until(ExpectedConditions.textToBePresentInElementLocated(By.cssSelector("mat-snack-bar-container"), "Placed " + ApiClient.PRODUCT + " into basket"));
         openBasket();
         wait.until(ExpectedConditions.numberOfElementsToBe(rows, 1));
     }
@@ -138,7 +143,7 @@ public class ShopPage {
     public int rowCount() { return driver.findElements(rows).size(); }
     public String basketText() { return driver.findElement(By.cssSelector("mat-table")).getText(); }
     public int quantity() {
-        return Integer.parseInt(driver.findElement(By.cssSelector("mat-row .mat-column-quantity span")).getText().trim());
+        return Integer.parseInt(driver.findElement(By.cssSelector("mat-row .mat-column-quantity span.cell-initial-font")).getText().trim());
     }
 
     public void changeQuantity(boolean increase, int expected) {

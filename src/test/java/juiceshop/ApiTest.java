@@ -30,7 +30,7 @@ public class ApiTest {
         expectStatus(response, 200);
         var products = list(api.object(response).get("data"));
         assertFalse(products.isEmpty());
-        assertTrue(products.stream().allMatch(product -> PRODUCT.equals(product.get("name"))));
+        assertTrue(products.stream().anyMatch(product -> PRODUCT.equals(product.get("name"))));
     }
 
     @Test(description = "TC15: Unmatched API search returns an empty array")

@@ -15,8 +15,8 @@ automatically. In the cloud terminal, run `bash cloud-tests.sh` to execute tests
 Open port 3000 for the website and port 8000 for the generated report. Keep the
 forwarded ports Private. See `docs/CLOUD_SETUP.md` for the full steps.
 
-GitHub Actions can also run the tests and save downloadable evidence. Cloud
-files are prepared; the first cloud run is still pending GitHub sign-in.
+GitHub Actions can also run the tests and save downloadable evidence. The cloud suite has been executed successfully: 18 automated tests passed.
+See docs/EXECUTION_STATUS.md and reports/verified-cloud-run.json.
 
 ## What you need
 

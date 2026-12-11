@@ -16,7 +16,7 @@ import org.openqa.selenium.json.Json;
 public class ApiClient {
     public static final String PASSWORD = "ExamPass123!";
     public static final String PRODUCT = "Apple Juice (1000ml)";
-    private final HttpClient client = HttpClient.newBuilder()
+    private final HttpClient client = HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1)
             .connectTimeout(Duration.ofSeconds(10)).build();
     private final Json json = new Json();
     private final String baseUrl;
